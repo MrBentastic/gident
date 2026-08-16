@@ -9,6 +9,7 @@ import (
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 
+	"github.com/MrBentastic/gident/internal/i18n"
 	"github.com/MrBentastic/gident/internal/keychain"
 	"github.com/MrBentastic/gident/internal/profile"
 	"github.com/MrBentastic/gident/internal/sshkey"
@@ -24,7 +25,7 @@ func newNewCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "new <id>",
 		Aliases: []string{"create", "add"},
-		Short:   "Create a profile and generate its SSH key",
+		Short:   i18n.T(i18n.NewShort),
 		Args:    cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			id := args[0]
@@ -34,19 +35,19 @@ func newNewCmd() *cobra.Command {
 
 			reader := bufio.NewReader(os.Stdin)
 			if name == "" {
-				name = promptLine(reader, "Display name (for commits): ")
+				name = promptLine(reader, i18n.T(i18n.NewPromptName))
 			}
 			if email == "" {
-				email = promptLine(reader, "Email: ")
+				email = promptLine(reader, i18n.T(i18n.NewPromptEmail))
 			}
 			if provider == "" {
-				provider = promptLine(reader, "Provider (github/gitlab/other): ")
+				provider = promptLine(reader, i18n.T(i18n.NewPromptProvider))
 			}
 			if host == "" {
 				host = defaultHost(provider)
 			}
 			if host == "" {
-				host = promptLine(reader, "Host (e.g. github.com): ")
+				host = promptLine(reader, i18n.T(i18n.NewPromptHost))
 			}
 			if hostAlias == "" {
 				hostAlias = strings.ReplaceAll(id, "_", "-")
@@ -71,7 +72,7 @@ func newNewCmd() *cobra.Command {
 
 			var pass string
 			if passphrase {
-				pass, err = promptPassword("SSH key passphrase (leave empty for none): ")
+				pass, err = promptPassword(i18n.T(i18n.NewPromptPassphrase))
 				if err != nil {
 					return err
 				}
@@ -84,9 +85,9 @@ func newNewCmd() *cobra.Command {
 
 			if pass != "" {
 				if err := keychain.SetPassphrase(id, pass); err != nil {
-					fmt.Println(styleInfo.Render("ℹ"), "could not store passphrase in system keychain:", err)
+					fmt.Println(styleInfo.Render("ℹ"), i18n.T(i18n.NewKeychainStoreFail, err))
 				} else {
-					fmt.Println(styleSuccess.Render("✓"), "passphrase stored in system keychain")
+					fmt.Println(styleSuccess.Render("✓"), i18n.T(i18n.NewKeychainStored))
 				}
 			}
 
@@ -98,21 +99,21 @@ func newNewCmd() *cobra.Command {
 				return err
 			}
 
-			fmt.Println(styleSuccess.Render("✓"), "profile", id, "created")
+			fmt.Println(styleSuccess.Render("✓"), i18n.T(i18n.NewCreated, id))
 			fmt.Println()
-			fmt.Println(styleBold.Render("Public key (add it to " + provider + "):"))
+			fmt.Println(styleBold.Render(i18n.T(i18n.NewPubkeyHeading, provider)))
 			fmt.Println(pubKey)
 			return nil
 		},
 	}
 
-	cmd.Flags().StringVar(&name, "name", "", "display name for commits")
-	cmd.Flags().StringVar(&email, "email", "", "email for commits and the SSH key")
-	cmd.Flags().StringVar(&provider, "provider", "", "github, gitlab, or other")
-	cmd.Flags().StringVar(&host, "host", "", "SSH host (defaults based on provider)")
-	cmd.Flags().StringVar(&hostAlias, "host-alias", "", "SSH config Host alias (defaults to <id> with _ replaced by -)")
-	cmd.Flags().StringSliceVar(&tags, "tags", nil, "tags for filtering")
-	cmd.Flags().BoolVar(&passphrase, "passphrase", false, "prompt for an SSH key passphrase")
+	cmd.Flags().StringVar(&name, "name", "", i18n.T(i18n.NewFlagName))
+	cmd.Flags().StringVar(&email, "email", "", i18n.T(i18n.NewFlagEmail))
+	cmd.Flags().StringVar(&provider, "provider", "", i18n.T(i18n.NewFlagProvider))
+	cmd.Flags().StringVar(&host, "host", "", i18n.T(i18n.NewFlagHost))
+	cmd.Flags().StringVar(&hostAlias, "host-alias", "", i18n.T(i18n.NewFlagHostAlias))
+	cmd.Flags().StringSliceVar(&tags, "tags", nil, i18n.T(i18n.NewFlagTags))
+	cmd.Flags().BoolVar(&passphrase, "passphrase", false, i18n.T(i18n.NewFlagPassphrase))
 	return cmd
 }
 

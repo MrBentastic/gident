@@ -5,6 +5,9 @@ import (
 	"os"
 
 	"github.com/spf13/cobra"
+
+	"github.com/MrBentastic/gident/internal/i18n"
+	"github.com/MrBentastic/gident/internal/settings"
 )
 
 var version = "dev"
@@ -12,7 +15,7 @@ var version = "dev"
 func newRootCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:           "gident",
-		Short:         "Manage multiple Git/SSH identities without losing track of which one is active",
+		Short:         i18n.T(i18n.RootShort),
 		Version:       version,
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -30,6 +33,7 @@ func newRootCmd() *cobra.Command {
 		newDeleteCmd(),
 		newCheckCmd(),
 		newCloneCmd(),
+		newLangCmd(),
 	)
 	return cmd
 }
@@ -37,6 +41,10 @@ func newRootCmd() *cobra.Command {
 func main() {
 	if maybeRunAskPass() {
 		return
+	}
+
+	if lang, err := settings.Load(); err == nil {
+		i18n.SetLang(lang)
 	}
 
 	if err := newRootCmd().Execute(); err != nil {

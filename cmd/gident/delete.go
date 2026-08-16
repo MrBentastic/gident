@@ -8,6 +8,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/MrBentastic/gident/internal/i18n"
 	"github.com/MrBentastic/gident/internal/keychain"
 	"github.com/MrBentastic/gident/internal/sshkey"
 )
@@ -18,7 +19,7 @@ func newDeleteCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "delete <id>",
 		Aliases: []string{"rm", "remove"},
-		Short:   "Delete a profile and its SSH key",
+		Short:   i18n.T(i18n.DeleteShort),
 		Args:    cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			id := args[0]
@@ -33,14 +34,14 @@ func newDeleteCmd() *cobra.Command {
 			if defaultID, has, err := a.store.GetDefault(); err != nil {
 				return err
 			} else if has && defaultID == id {
-				return fmt.Errorf("%q is the global default profile; set another default first with 'gident use <other> --global'", id)
+				return fmt.Errorf("%s", i18n.T(i18n.DeleteErrDefault, id))
 			}
 
 			if !yes {
 				reader := bufio.NewReader(os.Stdin)
-				answer := promptLine(reader, fmt.Sprintf("Delete profile %q and its SSH key? [y/N] ", id))
-				if strings.ToLower(answer) != "y" {
-					fmt.Println(styleInfo.Render("ℹ"), "cancelled")
+				answer := promptLine(reader, i18n.T(i18n.DeleteConfirm, id))
+				if strings.ToLower(answer) != "y" && strings.ToLower(answer) != "o" {
+					fmt.Println(styleInfo.Render("ℹ"), i18n.T(i18n.DeleteCancelled))
 					return nil
 				}
 			}
@@ -61,11 +62,11 @@ func newDeleteCmd() *cobra.Command {
 				return err
 			}
 
-			fmt.Println(styleSuccess.Render("✓"), "profile", id, "deleted")
+			fmt.Println(styleSuccess.Render("✓"), i18n.T(i18n.DeleteDeleted, id))
 			return nil
 		},
 	}
 
-	cmd.Flags().BoolVarP(&yes, "yes", "y", false, "skip confirmation")
+	cmd.Flags().BoolVarP(&yes, "yes", "y", false, i18n.T(i18n.DeleteFlagYes))
 	return cmd
 }

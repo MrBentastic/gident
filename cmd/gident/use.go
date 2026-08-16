@@ -4,6 +4,8 @@ import (
 	"fmt"
 
 	"github.com/spf13/cobra"
+
+	"github.com/MrBentastic/gident/internal/i18n"
 )
 
 func newUseCmd() *cobra.Command {
@@ -11,7 +13,7 @@ func newUseCmd() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "use <profile>",
-		Short: "Apply a profile to this repo, or set the global default with --global",
+		Short: i18n.T(i18n.UseShort),
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			a, err := newApp()
@@ -25,7 +27,7 @@ func newUseCmd() *cobra.Command {
 				if err != nil {
 					return err
 				}
-				fmt.Println(styleSuccess.Render("✓"), "global default set:", p.Name, "<"+p.Email+">")
+				fmt.Println(styleSuccess.Render("✓"), i18n.T(i18n.UseGlobalSet, p.Name, p.Email))
 				return nil
 			}
 
@@ -33,11 +35,11 @@ func newUseCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			fmt.Println(styleSuccess.Render("✓"), "repo now uses", id+":", p.Name, "<"+p.Email+">")
+			fmt.Println(styleSuccess.Render("✓"), i18n.T(i18n.UseRepoSet, id, p.Name, p.Email))
 			return nil
 		},
 	}
 
-	cmd.Flags().BoolVar(&global, "global", false, "set the global default profile instead of a repo override")
+	cmd.Flags().BoolVar(&global, "global", false, i18n.T(i18n.UseFlagGlobal))
 	return cmd
 }

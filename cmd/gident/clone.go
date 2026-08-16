@@ -7,6 +7,7 @@ import (
 
 	"github.com/MrBentastic/gident/internal/gitcli"
 	"github.com/MrBentastic/gident/internal/giturl"
+	"github.com/MrBentastic/gident/internal/i18n"
 	"github.com/MrBentastic/gident/internal/profile"
 )
 
@@ -15,7 +16,7 @@ func newCloneCmd() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "clone <url> [dir]",
-		Short: "Clone a repo using a resolved profile's SSH identity",
+		Short: i18n.T(i18n.CloneShort),
 		Args:  cobra.RangeArgs(1, 2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			a, err := newApp()
@@ -35,7 +36,7 @@ func newCloneCmd() *cobra.Command {
 			}
 
 			transformed := giturl.RewriteHost(rawURL, p.HostAlias)
-			fmt.Println(styleInfo.Render("ℹ"), "cloning with profile", id)
+			fmt.Println(styleInfo.Render("ℹ"), i18n.T(i18n.CloneCloning, id))
 
 			if err := a.git.Clone(transformed, dir); err != nil {
 				return err
@@ -54,13 +55,13 @@ func newCloneCmd() *cobra.Command {
 				return err
 			}
 
-			fmt.Println(styleSuccess.Render("✓"), "cloned to", targetDir)
-			fmt.Println(styleSuccess.Render("✓"), "identity applied:", p.Name, "<"+p.Email+">")
+			fmt.Println(styleSuccess.Render("✓"), i18n.T(i18n.CloneCloned, targetDir))
+			fmt.Println(styleSuccess.Render("✓"), i18n.T(i18n.CloneIdentityApplied, p.Name, p.Email))
 			return nil
 		},
 	}
 
-	cmd.Flags().StringVar(&profileFlag, "profile", "", "profile id to use (skips auto-detection from the URL host)")
+	cmd.Flags().StringVar(&profileFlag, "profile", "", i18n.T(i18n.CloneFlagProfile))
 	return cmd
 }
 
@@ -92,11 +93,11 @@ func resolveCloneProfile(a *app, rawURL, explicit string) (string, profile.Profi
 			return "", profile.Profile{}, err
 		}
 		if !has {
-			return "", profile.Profile{}, fmt.Errorf("no profile matches host %q and no global default is set; pass --profile", host)
+			return "", profile.Profile{}, fmt.Errorf("%s", i18n.T(i18n.CloneErrNoMatch, host))
 		}
 		p, err := a.store.Get(defaultID)
 		return defaultID, p, err
 	default:
-		return "", profile.Profile{}, fmt.Errorf("multiple profiles match host %q; pass --profile to disambiguate", host)
+		return "", profile.Profile{}, fmt.Errorf("%s", i18n.T(i18n.CloneErrMultiMatch, host))
 	}
 }

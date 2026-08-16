@@ -6,6 +6,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/MrBentastic/gident/internal/i18n"
 	"github.com/MrBentastic/gident/internal/keychain"
 	"github.com/MrBentastic/gident/internal/sshkey"
 )
@@ -14,7 +15,7 @@ func newCheckCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:     "check",
 		Aliases: []string{"doctor"},
-		Short:   "Validate profile and SSH configuration health",
+		Short:   i18n.T(i18n.CheckShort),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			a, err := newApp()
 			if err != nil {
@@ -26,7 +27,7 @@ func newCheckCmd() *cobra.Command {
 				return err
 			}
 			if len(entries) == 0 {
-				fmt.Println(styleInfo.Render("ℹ"), "no profiles yet")
+				fmt.Println(styleInfo.Render("ℹ"), i18n.T(i18n.CheckNoProfiles))
 				return nil
 			}
 
@@ -37,36 +38,36 @@ func newCheckCmd() *cobra.Command {
 					return err
 				}
 				if _, err := os.Stat(priv); err != nil {
-					fmt.Println(styleError.Render("✗"), e.ID+":", "SSH key missing at", priv)
+					fmt.Println(styleError.Render("✗"), i18n.T(i18n.CheckKeyMissing, e.ID, priv))
 					healthy = false
 					continue
 				}
 				keychainNote := ""
 				if keychain.HasPassphrase(e.ID) {
-					keychainNote = styleDim.Render(" (passphrase in keychain)")
+					keychainNote = styleDim.Render(i18n.T(i18n.CheckKeychainNote))
 				}
-				fmt.Println(styleSuccess.Render("✓"), e.ID+":", "SSH key present"+keychainNote)
+				fmt.Println(styleSuccess.Render("✓"), i18n.T(i18n.CheckKeyPresent, e.ID, keychainNote))
 			}
 
 			res, err := a.resolver.Resolve()
 			if err != nil {
 				fmt.Println(styleInfo.Render("ℹ"), err)
 			} else {
-				fmt.Println(styleSuccess.Render("✓"), "resolves to", res.ID, "("+string(res.Source)+")")
+				fmt.Println(styleSuccess.Render("✓"), i18n.T(i18n.CheckResolves, res.ID, string(res.Source)))
 				if a.git.IsRepo() {
 					name, email, err := a.git.CurrentIdentity()
 					if err != nil {
 						return err
 					}
 					if name != res.Profile.Name || email != res.Profile.Email {
-						fmt.Println(styleError.Render("✗"), "local git config does not match resolved profile")
+						fmt.Println(styleError.Render("✗"), i18n.T(i18n.CheckMismatch))
 						healthy = false
 					}
 				}
 			}
 
 			if !healthy {
-				return fmt.Errorf("health check found issues")
+				return fmt.Errorf("%s", i18n.T(i18n.CheckErrUnhealthy))
 			}
 			return nil
 		},

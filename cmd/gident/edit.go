@@ -5,6 +5,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/MrBentastic/gident/internal/i18n"
 	"github.com/MrBentastic/gident/internal/sshkey"
 )
 
@@ -14,7 +15,7 @@ func newEditCmd() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "edit <id>",
-		Short: "Edit a profile's name, email or tags",
+		Short: i18n.T(i18n.EditShort),
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			id := args[0]
@@ -49,13 +50,13 @@ func newEditCmd() *cobra.Command {
 				return err
 			}
 
-			fmt.Println(styleSuccess.Render("✓"), "profile", id, "updated")
+			fmt.Println(styleSuccess.Render("✓"), i18n.T(i18n.EditUpdated, id))
 			return nil
 		},
 	}
 
-	cmd.Flags().StringVar(&name, "name", "", "new display name")
-	cmd.Flags().StringVar(&email, "email", "", "new email")
-	cmd.Flags().StringSliceVar(&tags, "tags", nil, "new tags (replaces existing)")
+	cmd.Flags().StringVar(&name, "name", "", i18n.T(i18n.EditFlagName))
+	cmd.Flags().StringVar(&email, "email", "", i18n.T(i18n.EditFlagEmail))
+	cmd.Flags().StringSliceVar(&tags, "tags", nil, i18n.T(i18n.EditFlagTags))
 	return cmd
 }

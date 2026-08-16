@@ -4,13 +4,15 @@ import (
 	"fmt"
 
 	"github.com/spf13/cobra"
+
+	"github.com/MrBentastic/gident/internal/i18n"
 )
 
 func newStatusCmd() *cobra.Command {
 	return &cobra.Command{
 		Use:     "status",
 		Aliases: []string{"st"},
-		Short:   "Show which profile resolves here and why",
+		Short:   i18n.T(i18n.StatusShort),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			a, err := newApp()
 			if err != nil {
@@ -24,7 +26,7 @@ func newStatusCmd() *cobra.Command {
 			}
 
 			fmt.Printf("%s %s %s\n", styleSuccess.Render("✓"), styleBold.Render(res.ID), styleDim.Render("("+string(res.Source)+")"))
-			fmt.Printf("  %s %s <%s>\n", styleDim.Render("identity:"), res.Profile.Name, res.Profile.Email)
+			fmt.Printf("  %s %s <%s>\n", styleDim.Render(i18n.T(i18n.StatusIdentityLabel)), res.Profile.Name, res.Profile.Email)
 
 			if a.git.IsRepo() {
 				root, err := a.git.RepoRoot()
@@ -37,12 +39,12 @@ func newStatusCmd() *cobra.Command {
 				}
 
 				fmt.Println()
-				fmt.Println(styleBold.Render("Repository:"))
-				fmt.Printf("  %s %s\n", styleDim.Render("path:"), root)
+				fmt.Println(styleBold.Render(i18n.T(i18n.StatusRepoHeading)))
+				fmt.Printf("  %s %s\n", styleDim.Render(i18n.T(i18n.StatusPathLabel)), root)
 				if name == res.Profile.Name && email == res.Profile.Email {
-					fmt.Printf("  %s local config matches\n", styleSuccess.Render("✓"))
+					fmt.Printf("  %s %s\n", styleSuccess.Render("✓"), i18n.T(i18n.StatusMatch))
 				} else {
-					fmt.Printf("  %s local config does not match (found %s <%s>)\n", styleError.Render("✗"), name, email)
+					fmt.Printf("  %s %s\n", styleError.Render("✗"), i18n.T(i18n.StatusMismatch, name, email))
 				}
 			}
 			return nil

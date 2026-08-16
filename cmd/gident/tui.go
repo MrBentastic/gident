@@ -9,8 +9,10 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
+	"github.com/MrBentastic/gident/internal/i18n"
 	"github.com/MrBentastic/gident/internal/keychain"
 	"github.com/MrBentastic/gident/internal/profile"
+	"github.com/MrBentastic/gident/internal/settings"
 	"github.com/MrBentastic/gident/internal/sshkey"
 )
 
@@ -35,9 +37,9 @@ func (i profileItem) Title() string {
 	title := i.entry.ID
 	switch {
 	case i.resolved:
-		title += "  ← resolved here"
+		title += i18n.T(i18n.TUIResolvedSuffix)
 	case i.isDefault:
-		title += "  (default)"
+		title += i18n.T(i18n.TUIDefaultSuffix)
 	}
 	return title
 }
@@ -85,14 +87,14 @@ func newForm(kind formKind, editID string, labels []string, values []string) for
 
 func newCreateForm() formModel {
 	return newForm(formCreate, "", []string{
-		"id (e.g. github_personal)", "name", "email",
-		"provider (github/gitlab/other)", "host (e.g. github.com)",
-		"host alias (ssh config Host)", "tags (comma-separated)",
+		i18n.T(i18n.TUIFieldID), i18n.T(i18n.TUIFieldName), i18n.T(i18n.TUIFieldEmail),
+		i18n.T(i18n.TUIFieldProvider), i18n.T(i18n.TUIFieldHost),
+		i18n.T(i18n.TUIFieldHostAlias), i18n.T(i18n.TUIFieldTags),
 	}, nil)
 }
 
 func newEditForm(id string, p profile.Profile) formModel {
-	return newForm(formEdit, id, []string{"name", "email", "tags (comma-separated)"},
+	return newForm(formEdit, id, []string{i18n.T(i18n.TUIFieldName), i18n.T(i18n.TUIFieldEmail), i18n.T(i18n.TUIFieldTags)},
 		[]string{p.Name, p.Email, strings.Join(p.Tags, ",")})
 }
 
@@ -112,9 +114,9 @@ func (f formModel) value(i int) string { return strings.TrimSpace(f.inputs[i].Va
 
 func (f formModel) View() string {
 	var b strings.Builder
-	title := "New profile"
+	title := i18n.T(i18n.TUIFormNewTitle)
 	if f.kind == formEdit {
-		title = "Edit " + f.editID
+		title = i18n.T(i18n.TUIFormEditTitle, f.editID)
 	}
 	b.WriteString(styleBold.Render(title) + "\n\n")
 	for i, ti := range f.inputs {
@@ -124,7 +126,7 @@ func (f formModel) View() string {
 	if f.errMsg != "" {
 		b.WriteString(styleError.Render("✗ "+f.errMsg) + "\n\n")
 	}
-	b.WriteString(styleDim.Render("tab/shift+tab: move field · enter on last field: submit · esc: cancel"))
+	b.WriteString(styleDim.Render(i18n.T(i18n.TUIFormFooter)))
 	return b.String()
 }
 
@@ -228,10 +230,17 @@ func (m tuiModel) updateList(msg tea.Msg) (tea.Model, tea.Cmd) {
 				if _, err := m.app.resolver.UseGlobal(item.entry.ID); err != nil {
 					m.status, m.statusErr = err.Error(), true
 				} else {
-					m.status, m.statusErr = "global default set: "+item.entry.ID, false
+					m.status, m.statusErr = i18n.T(i18n.TUIStatusDefaultSet, item.entry.ID), false
 					m.refresh()
 				}
 			}
+			return m, nil
+		case "l":
+			newLang := i18n.Current().Other()
+			i18n.SetLang(newLang)
+			_ = settings.SetLang(newLang)
+			m.list.Title = i18n.T(i18n.TUITitle)
+			m.status = ""
 			return m, nil
 		}
 	}
@@ -329,7 +338,7 @@ func (m tuiModel) submitCreate() (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 
-	m.keyText = fmt.Sprintf("Profile %q created.\n\nPublic key (add it to %s):\n\n%s", id, p.Provider, pubKey)
+	m.keyText = i18n.T(i18n.TUIShowKeyCreated, id, p.Provider, pubKey)
 	m.mode = modeShowKey
 	return m, nil
 }
@@ -357,7 +366,7 @@ func (m tuiModel) submitEdit() (tea.Model, tea.Cmd) {
 	}
 
 	m.mode = modeList
-	m.status, m.statusErr = "profile "+f.editID+" updated", false
+	m.status, m.statusErr = i18n.T(i18n.TUIStatusUpdated, f.editID), false
 	m.refresh()
 	return m, nil
 }
@@ -371,7 +380,7 @@ func (m tuiModel) updateConfirm(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case "y":
 		id := m.confirmID
 		if defaultID, has, _ := m.app.store.GetDefault(); has && defaultID == id {
-			m.status, m.statusErr = fmt.Sprintf("%q is the global default; set another default first", id), true
+			m.status, m.statusErr = i18n.T(i18n.TUIStatusProtected, id), true
 			m.mode = modeList
 			return m, nil
 		}
@@ -383,7 +392,7 @@ func (m tuiModel) updateConfirm(msg tea.Msg) (tea.Model, tea.Cmd) {
 			if entries, err := m.app.store.List(); err == nil {
 				_ = sshkey.SyncConfig(entries)
 			}
-			m.status, m.statusErr = "profile "+id+" deleted", false
+			m.status, m.statusErr = i18n.T(i18n.TUIStatusDeleted, id), false
 			m.refresh()
 		}
 		m.mode = modeList
@@ -397,7 +406,7 @@ func (m tuiModel) updateConfirm(msg tea.Msg) (tea.Model, tea.Cmd) {
 func (m tuiModel) updateShowKey(msg tea.Msg) (tea.Model, tea.Cmd) {
 	if _, ok := msg.(tea.KeyMsg); ok {
 		m.mode = modeList
-		m.status, m.statusErr = "profile created", false
+		m.status, m.statusErr = i18n.T(i18n.TUIStatusCreated), false
 		m.refresh()
 	}
 	return m, nil
@@ -408,12 +417,12 @@ func (m tuiModel) View() string {
 	case modeForm:
 		return m.form.View()
 	case modeConfirmDelete:
-		return fmt.Sprintf("Delete profile %q and its SSH key? [y/N]", m.confirmID)
+		return i18n.T(i18n.TUIConfirmDelete, m.confirmID)
 	case modeShowKey:
-		return m.keyText + "\n\n" + styleDim.Render("press any key to continue")
+		return m.keyText + "\n\n" + styleDim.Render(i18n.T(i18n.TUIShowKeyContinue))
 	default:
 		view := m.list.View()
-		view += "\n" + styleDim.Render("n: new · e: edit · d: delete · g: set default · q: quit")
+		view += "\n" + styleDim.Render(i18n.T(i18n.TUIHelpLine))
 		if m.status != "" {
 			style := styleSuccess
 			if m.statusErr {
@@ -437,7 +446,7 @@ func runTUI() error {
 		BorderLeftForeground(lipgloss.Color("10"))
 
 	l := list.New(nil, delegate, 0, 0)
-	l.Title = "gident — profiles"
+	l.Title = i18n.T(i18n.TUITitle)
 	l.Styles.Title = l.Styles.Title.Foreground(lipgloss.Color("15")).Background(lipgloss.Color("4")).Bold(true)
 	l.SetShowHelp(false)
 
