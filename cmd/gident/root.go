@@ -35,6 +35,8 @@ func newRootCmd() *cobra.Command {
 		newCloneCmd(),
 		newLangCmd(),
 	)
+
+	setupHelpStyling(cmd)
 	return cmd
 }
 
