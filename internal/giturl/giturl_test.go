@@ -19,7 +19,8 @@ func TestExtractHost(t *testing.T) {
 func TestRewriteHost(t *testing.T) {
 	cases := []struct{ in, host, want string }{
 		{"git@github.com:user/repo.git", "github-professional", "git@github-professional:user/repo.git"},
-		{"https://github.com/user/repo.git", "github-professional", "https://github-professional/user/repo.git"},
+		{"https://github.com/user/repo.git", "github-professional", "git@github-professional:user/repo.git"},
+		{"ssh://git@github.com/user/repo.git", "github-professional", "ssh://git@github-professional/user/repo.git"},
 		{"git@gitlab.com:group/sub/repo.git", "gitlab-personal", "git@gitlab-personal:group/sub/repo.git"},
 	}
 	for _, c := range cases {

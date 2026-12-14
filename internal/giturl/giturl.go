@@ -20,10 +20,13 @@ func ExtractHost(rawURL string) string {
 	return ""
 }
 
-// RewriteHost replaces the host component of a git remote URL, preserving the
-// rest of the URL (scp-like, ssh://, or https:// forms).
+// RewriteHost points a git remote URL at an SSH host alias. HTTP(S) URLs become
+// scp-like SSH URLs, because an alias from ~/.ssh/config only exists for SSH.
 func RewriteHost(rawURL, newHost string) string {
 	if u, err := url.Parse(rawURL); err == nil && u.Scheme != "" && u.Host != "" {
+		if u.Scheme == "https" || u.Scheme == "http" {
+			return "git@" + newHost + ":" + strings.TrimPrefix(u.Path, "/")
+		}
 		if port := u.Port(); port != "" {
 			u.Host = newHost + ":" + port
 		} else {
