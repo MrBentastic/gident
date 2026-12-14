@@ -39,6 +39,7 @@ func newUseCmd() *cobra.Command {
 			if p.Sign {
 				fmt.Println(styleSuccess.Render("✓"), i18n.T(i18n.SigningOn))
 			}
+			rememberRepo(a.git)
 			enableGuardByDefault(a.git)
 			unlockKey(id)
 			return nil

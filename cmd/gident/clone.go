@@ -56,6 +56,7 @@ func newCloneCmd() *cobra.Command {
 
 			fmt.Println(styleSuccess.Render("✓"), i18n.T(i18n.CloneCloned, targetDir))
 			fmt.Println(styleSuccess.Render("✓"), i18n.T(i18n.CloneIdentityApplied, p.Name, p.Email))
+			rememberRepo(repoGit)
 			enableGuardByDefault(repoGit)
 			return nil
 		},

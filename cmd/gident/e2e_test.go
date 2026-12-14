@@ -242,3 +242,75 @@ func TestSigningKeepsForeignSettings(t *testing.T) {
 		t.Errorf("user.signingkey = %q, want it untouched", got)
 	}
 }
+
+func (s *sandbox) newRepo(name, profile string) string {
+	s.t.Helper()
+	s.repo = filepath.Join(s.home, name)
+	if err := os.MkdirAll(s.repo, 0o755); err != nil {
+		s.t.Fatal(err)
+	}
+	s.mustGit("init", "-q")
+	s.mustGident("use", profile)
+	return s.repo
+}
+
+func (s *sandbox) emailIn(repo string) string {
+	s.t.Helper()
+	return strings.TrimSpace(s.mustGit("-C", repo, "config", "user.email"))
+}
+
+func TestEditUpdatesKnownRepos(t *testing.T) {
+	s := newSandbox(t)
+	s.newProfile("work")
+	s.newProfile("home")
+	first, second := s.newRepo("first", "work"), s.newRepo("second", "work")
+	other, gone := s.newRepo("other", "home"), s.newRepo("gone", "work")
+	s.repo = s.home
+	if err := os.RemoveAll(gone); err != nil {
+		t.Fatal(err)
+	}
+
+	out := s.mustGident("edit", "work", "--email", "new@example.com")
+	if !strings.Contains(out, "first") || !strings.Contains(out, "second") {
+		t.Errorf("outdated repos not listed:\n%s", out)
+	}
+	if strings.Contains(out, "other") || strings.Contains(out, "gone") {
+		t.Errorf("unrelated repos listed:\n%s", out)
+	}
+	if got := s.emailIn(first); got != "work@example.com" {
+		t.Errorf("repo updated without confirmation: %s", got)
+	}
+
+	s.mustGident("edit", "work", "--yes")
+	for _, repo := range []string{first, second} {
+		if got := s.emailIn(repo); got != "new@example.com" {
+			t.Errorf("%s: email = %s, want new@example.com", repo, got)
+		}
+	}
+	if got := s.emailIn(other); got != "home@example.com" {
+		t.Errorf("repo of another profile changed: %s", got)
+	}
+
+	if out := s.mustGident("edit", "work", "--tags", "client"); strings.Contains(out, "first") {
+		t.Errorf("up to date repos listed:\n%s", out)
+	}
+
+	s.mustGident("edit", "work", "--sign", "--yes")
+	if got := strings.TrimSpace(s.mustGit("-C", first, "config", "commit.gpgsign")); got != "true" {
+		t.Errorf("signing not applied to the known repos: %q", got)
+	}
+}
+
+func TestCloneIsRemembered(t *testing.T) {
+	s := newSandbox(t)
+	s.newProfile("work")
+	s.mustGident("use", "work")
+	s.mustGit("commit", "--allow-empty", "-q", "-m", "x")
+	source := s.repo
+	s.repo = s.home
+	s.mustGident("clone", source, "copy", "--profile", "work")
+	s.mustGident("edit", "work", "--email", "new@example.com", "--yes")
+	if got := s.emailIn(filepath.Join(s.home, "copy")); got != "new@example.com" {
+		t.Errorf("cloned repo not updated: %s", got)
+	}
+}

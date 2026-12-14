@@ -113,6 +113,11 @@ const (
 	FlagSign           Key = "flag.sign"
 	AgentLoadFail      Key = "agent.load_fail"
 	EditReapply        Key = "edit.reapply"
+	EditOutdated       Key = "edit.outdated"
+	EditConfirm        Key = "edit.confirm"
+	EditReapplied      Key = "edit.reapplied"
+	EditFlagYes        Key = "edit.flag_yes"
+	RepoNotRemembered  Key = "repo.not_remembered"
 	StatusGuardLabel   Key = "status.guard_label"
 	StatusSigningLabel Key = "status.signing_label"
 	On                 Key = "on"
@@ -121,6 +126,8 @@ const (
 	TUISigned          Key = "tui.signed"
 	TUIStatusSignOn    Key = "tui.status_sign_on"
 	TUIStatusSignOff   Key = "tui.status_sign_off"
+	TUIConfirmReapply  Key = "tui.confirm_reapply"
+	TUIStatusReapplied Key = "tui.status_reapplied"
 )
 
 var catalog = map[Lang]map[Key]string{
@@ -236,15 +243,22 @@ var catalog = map[Lang]map[Key]string{
 		SigningRegister:    "GitHub: add the public key a second time with the type \"Signing Key\", otherwise commits show as Unverified",
 		FlagSign:           "sign commits and tags with the SSH key of this profile",
 		AgentLoadFail:      "could not load the key into ssh-agent: %s",
-		EditReapply:        "run 'gident use %s' in the repos that already use it",
+		EditReapply:        "a repo not listed here? Run 'gident use %s' in it",
+		EditOutdated:       "these repos still use the previous settings:",
+		EditConfirm:        "Update them now? [y/N] ",
+		EditReapplied:      "repos updated",
+		EditFlagYes:        "update the repos that use this profile without asking",
+		RepoNotRemembered:  "this repo will not be offered for updates: %s",
+		TUIConfirmReapply:  "These repos still use the previous settings of %s:\n\n%s\n\nUpdate them now? [y/N]",
+		TUIStatusReapplied: "profile %s and its repos updated",
 		StatusGuardLabel:   "guard:",
 		StatusSigningLabel: "signing:",
 		On:                 "on",
 		Off:                "off",
 		CheckSigning:       "signing does not match the profile here; run 'gident use %s'",
 		TUISigned:          "signed",
-		TUIStatusSignOn:    "signing on for %s; run 'gident use' again in its repos",
-		TUIStatusSignOff:   "signing off for %s; run 'gident use' again in its repos",
+		TUIStatusSignOn:    "signing on for %s",
+		TUIStatusSignOff:   "signing off for %s",
 	},
 	FR: {
 		RootShort: "Gère plusieurs identités Git/SSH sans jamais perdre le fil de celle qui est active",
@@ -358,14 +372,21 @@ var catalog = map[Lang]map[Key]string{
 		SigningRegister:    "GitHub : ajoute la clé publique une deuxième fois avec le type « Signing Key », sinon les commits s'affichent « Unverified »",
 		FlagSign:           "signe les commits et les tags avec la clé SSH de ce profil",
 		AgentLoadFail:      "impossible de charger la clé dans ssh-agent : %s",
-		EditReapply:        "lance 'gident use %s' dans les dépôts qui l'utilisent déjà",
+		EditReapply:        "un dépôt manque ? Lance 'gident use %s' dedans",
+		EditOutdated:       "ces dépôts utilisent encore les anciens réglages :",
+		EditConfirm:        "Les mettre à jour maintenant ? [o/N] ",
+		EditReapplied:      "dépôts mis à jour",
+		EditFlagYes:        "met à jour les dépôts qui utilisent ce profil sans demander",
+		RepoNotRemembered:  "les mises à jour ne seront pas proposées pour ce dépôt : %s",
+		TUIConfirmReapply:  "Ces dépôts utilisent encore les anciens réglages de %s :\n\n%s\n\nLes mettre à jour maintenant ? [o/N]",
+		TUIStatusReapplied: "profil %s et ses dépôts mis à jour",
 		StatusGuardLabel:   "garde-fou actif :",
 		StatusSigningLabel: "commits signés :",
 		On:                 "oui",
 		Off:                "non",
 		CheckSigning:       "la signature ne correspond pas au profil ici ; lance 'gident use %s'",
 		TUISigned:          "signé",
-		TUIStatusSignOn:    "signature activée pour %s ; relance 'gident use' dans ses dépôts",
-		TUIStatusSignOff:   "signature désactivée pour %s ; relance 'gident use' dans ses dépôts",
+		TUIStatusSignOn:    "signature activée pour %s",
+		TUIStatusSignOff:   "signature désactivée pour %s",
 	},
 }

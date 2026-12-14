@@ -48,7 +48,7 @@ func (r *Resolver) Resolve() (*Resolution, error) {
 	}
 
 	if r.Git.IsRepo() {
-		id, ok, err := r.Git.LocalConfigGet(overrideKey)
+		id, ok, err := Override(r.Git)
 		if err != nil {
 			return nil, err
 		}
@@ -101,6 +101,11 @@ func (r *Resolver) UseHere(id string) (profile.Profile, error) {
 		return profile.Profile{}, err
 	}
 	return p, nil
+}
+
+// Override returns the profile chosen for this repo with 'gident use', if any.
+func Override(git *gitcli.Client) (string, bool, error) {
+	return git.LocalConfigGet(overrideKey)
 }
 
 // Matches reports whether a git identity is the one of the resolved profile.

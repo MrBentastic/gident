@@ -22,6 +22,15 @@ func ProfilesPath() (string, error) {
 	return filepath.Join(dir, "profiles.toml"), nil
 }
 
+// ReposPath lists the repositories where a profile was applied.
+func ReposPath() (string, error) {
+	dir, err := Dir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(dir, "repos.toml"), nil
+}
+
 // AllowedSignersPath is the file git reads to verify SSH signatures locally.
 func AllowedSignersPath() (string, error) {
 	dir, err := Dir()

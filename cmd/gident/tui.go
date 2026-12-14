@@ -9,6 +9,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
+	"github.com/MrBentastic/gident/internal/gitcli"
 	"github.com/MrBentastic/gident/internal/i18n"
 	"github.com/MrBentastic/gident/internal/keychain"
 	"github.com/MrBentastic/gident/internal/profile"
@@ -23,6 +24,7 @@ const (
 	modeForm
 	modeConfirmDelete
 	modeShowKey
+	modeConfirmReapply
 )
 
 // --- list item ---
@@ -143,6 +145,7 @@ type tuiModel struct {
 	form      formModel
 	confirmID string
 	keyText   string
+	outdated  []*gitcli.Client
 	status    string
 	statusErr bool
 }
@@ -200,6 +203,8 @@ func (m tuiModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m.updateConfirm(msg)
 	case modeShowKey:
 		return m.updateShowKey(msg)
+	case modeConfirmReapply:
+		return m.updateReapply(msg)
 	default:
 		return m.updateList(msg)
 	}
@@ -271,6 +276,34 @@ func (m *tuiModel) toggleSigning(e profile.Entry) {
 	}
 	m.status, m.statusErr = i18n.T(key, e.ID), false
 	m.refresh()
+	m.offerReapply(e.ID)
+}
+
+func (m *tuiModel) offerReapply(id string) {
+	outdated, err := m.app.outdatedRepos(id)
+	if err != nil {
+		m.status, m.statusErr = err.Error(), true
+		return
+	}
+	if len(outdated) > 0 {
+		m.mode, m.confirmID, m.outdated = modeConfirmReapply, id, outdated
+	}
+}
+
+func (m tuiModel) updateReapply(msg tea.Msg) (tea.Model, tea.Cmd) {
+	key, ok := msg.(tea.KeyMsg)
+	if !ok {
+		return m, nil
+	}
+	if key.String() == "y" || key.String() == "o" {
+		if err := m.app.reapply(m.confirmID, m.outdated); err != nil {
+			m.status, m.statusErr = err.Error(), true
+		} else {
+			m.status, m.statusErr = i18n.T(i18n.TUIStatusReapplied, m.confirmID), false
+		}
+	}
+	m.mode = modeList
+	return m, nil
 }
 
 func (m tuiModel) updateForm(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -391,6 +424,7 @@ func (m tuiModel) submitEdit() (tea.Model, tea.Cmd) {
 	m.mode = modeList
 	m.status, m.statusErr = i18n.T(i18n.TUIStatusUpdated, f.editID), false
 	m.refresh()
+	m.offerReapply(f.editID)
 	return m, nil
 }
 
@@ -442,6 +476,12 @@ func (m tuiModel) View() string {
 		return m.form.View()
 	case modeConfirmDelete:
 		return i18n.T(i18n.TUIConfirmDelete, m.confirmID)
+	case modeConfirmReapply:
+		paths := make([]string, len(m.outdated))
+		for i, git := range m.outdated {
+			paths[i] = "  " + git.Dir
+		}
+		return i18n.T(i18n.TUIConfirmReapply, m.confirmID, strings.Join(paths, "\n"))
 	case modeShowKey:
 		return m.keyText + "\n\n" + styleDim.Render(i18n.T(i18n.TUIShowKeyContinue))
 	default:
