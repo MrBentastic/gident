@@ -117,6 +117,8 @@ make test
 make vet
 ```
 
+Bug reports and pull requests are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## License
 
 [MIT](LICENSE)
