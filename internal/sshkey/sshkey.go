@@ -20,6 +20,9 @@ const (
 	blockEnd   = "# <<< gident managed block <<<"
 )
 
+// errDamagedBlock stops the write: without both markers, entries of the user could be lost.
+var errDamagedBlock = errors.New("gident managed block is damaged, restore its start and end markers")
+
 func KeyPaths(profileID string) (priv, pub string, err error) {
 	dir, err := config.SSHKeyDir(profileID)
 	if err != nil {
@@ -78,7 +81,7 @@ func RemoveKey(profileID string) error {
 // binary, when re-invoked as SSH_ASKPASS, which profile's passphrase to supply.
 const AskPassEnv = "GIDENT_ASKPASS_PROFILE"
 
-// AddToAgent loads a single key into ssh-agent. Additive only — unlike the legacy
+// AddToAgent loads a single key into ssh-agent. Additive only: unlike the legacy
 // tool, this never clears other keys the user may have loaded. If a passphrase is
 // stored in the OS keychain for this profile, it's supplied non-interactively via
 // SSH_ASKPASS (re-invoking the current binary); otherwise ssh-add prompts as usual.
@@ -112,17 +115,23 @@ func SyncConfig(entries []profile.Entry) error {
 	if err != nil {
 		return err
 	}
+	if target, err := filepath.EvalSymlinks(path); err == nil {
+		path = target
+	}
 
 	existing, err := os.ReadFile(path)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
 
-	before, after := splitManagedBlock(string(existing))
+	before, after, err := splitManagedBlock(string(existing))
+	if err != nil {
+		return fmt.Errorf("%s: %w", path, err)
+	}
 
 	var block strings.Builder
 	block.WriteString(blockStart + "\n")
-	block.WriteString("# Managed by gident — do not edit by hand, changes are overwritten.\n")
+	block.WriteString("# Managed by gident: do not edit by hand, changes are overwritten.\n")
 	for _, e := range entries {
 		priv, _, err := KeyPaths(e.ID)
 		if err != nil {
@@ -131,7 +140,7 @@ func SyncConfig(entries []profile.Entry) error {
 		fmt.Fprintf(&block, "\nHost %s\n", e.HostAlias)
 		fmt.Fprintf(&block, "    HostName %s\n", e.Host)
 		fmt.Fprintf(&block, "    User git\n")
-		fmt.Fprintf(&block, "    IdentityFile %s\n", priv)
+		fmt.Fprintf(&block, "    IdentityFile %s\n", quotePath(priv))
 		fmt.Fprintf(&block, "    IdentitiesOnly yes\n")
 	}
 	block.WriteString("\n" + blockEnd + "\n")
@@ -151,14 +160,24 @@ func SyncConfig(entries []profile.Entry) error {
 	return os.Rename(tmp, path)
 }
 
-func splitManagedBlock(content string) (before, after string) {
+func quotePath(path string) string {
+	if strings.Contains(path, " ") {
+		return `"` + path + `"`
+	}
+	return path
+}
+
+func splitManagedBlock(content string) (before, after string, err error) {
 	startIdx := strings.Index(content, blockStart)
 	if startIdx == -1 {
+		if strings.Contains(content, blockEnd) {
+			return "", "", errDamagedBlock
+		}
 		trimmed := strings.TrimRight(content, "\n")
 		if trimmed == "" {
-			return "", ""
+			return "", "", nil
 		}
-		return trimmed + "\n\n", ""
+		return trimmed + "\n\n", "", nil
 	}
 
 	before = strings.TrimRight(content[:startIdx], "\n")
@@ -168,7 +187,7 @@ func splitManagedBlock(content string) (before, after string) {
 
 	endIdx := strings.Index(content, blockEnd)
 	if endIdx == -1 || endIdx < startIdx {
-		return before, ""
+		return "", "", errDamagedBlock
 	}
 
 	afterStart := endIdx + len(blockEnd)
@@ -176,5 +195,5 @@ func splitManagedBlock(content string) (before, after string) {
 	if after != "" {
 		after = "\n" + after
 	}
-	return before, after
+	return before, after, nil
 }
