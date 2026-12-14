@@ -377,7 +377,7 @@ func (m tuiModel) updateConfirm(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 	switch key.String() {
-	case "y":
+	case "y", "o":
 		id := m.confirmID
 		if defaultID, has, _ := m.app.store.GetDefault(); has && defaultID == id {
 			m.status, m.statusErr = i18n.T(i18n.TUIStatusProtected, id), true
