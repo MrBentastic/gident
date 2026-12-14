@@ -10,13 +10,11 @@ import (
 	"github.com/MrBentastic/gident/internal/settings"
 )
 
-var version = "dev"
-
 func newRootCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:           "gident",
 		Short:         i18n.T(i18n.RootShort),
-		Version:       version,
+		Version:       currentVersion(),
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		RunE: func(cmd *cobra.Command, args []string) error {
