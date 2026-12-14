@@ -7,6 +7,7 @@ import (
 
 	"github.com/MrBentastic/gident/internal/guard"
 	"github.com/MrBentastic/gident/internal/i18n"
+	"github.com/MrBentastic/gident/internal/signing"
 )
 
 func newStatusCmd() *cobra.Command {
@@ -52,7 +53,12 @@ func newStatusCmd() *cobra.Command {
 				if err != nil {
 					return err
 				}
+				signed, err := signing.Enabled(a.git, res.ID)
+				if err != nil {
+					return err
+				}
 				fmt.Printf("  %s %s\n", styleDim.Render(i18n.T(i18n.StatusGuardLabel)), onOff(guarded))
+				fmt.Printf("  %s %s\n", styleDim.Render(i18n.T(i18n.StatusSigningLabel)), onOff(signed))
 			}
 			return nil
 		},

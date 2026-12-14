@@ -11,6 +11,7 @@ import (
 func newEditCmd() *cobra.Command {
 	var name, email string
 	var tags []string
+	var sign bool
 
 	cmd := &cobra.Command{
 		Use:   "edit <id>",
@@ -36,6 +37,9 @@ func newEditCmd() *cobra.Command {
 			if cmd.Flags().Changed("tags") {
 				p.Tags = tags
 			}
+			if cmd.Flags().Changed("sign") {
+				p.Sign = sign
+			}
 
 			if err := a.store.Update(id, p); err != nil {
 				return err
@@ -47,6 +51,9 @@ func newEditCmd() *cobra.Command {
 
 			fmt.Println(styleSuccess.Render("✓"), i18n.T(i18n.EditUpdated, id))
 			fmt.Println(styleInfo.Render("ℹ"), i18n.T(i18n.EditReapply, id))
+			if cmd.Flags().Changed("sign") && sign {
+				fmt.Println(styleInfo.Render("ℹ"), i18n.T(i18n.SigningRegister))
+			}
 			return nil
 		},
 	}
@@ -54,5 +61,6 @@ func newEditCmd() *cobra.Command {
 	cmd.Flags().StringVar(&name, "name", "", i18n.T(i18n.EditFlagName))
 	cmd.Flags().StringVar(&email, "email", "", i18n.T(i18n.EditFlagEmail))
 	cmd.Flags().StringSliceVar(&tags, "tags", nil, i18n.T(i18n.EditFlagTags))
+	cmd.Flags().BoolVar(&sign, "sign", false, i18n.T(i18n.FlagSign))
 	return cmd
 }

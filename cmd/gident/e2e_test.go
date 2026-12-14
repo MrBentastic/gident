@@ -191,6 +191,31 @@ func TestGuardInWorktree(t *testing.T) {
 	}
 }
 
+func TestSigningFollowsTheProfile(t *testing.T) {
+	s := newSandbox(t)
+	s.newProfile("work", "--sign")
+	s.newProfile("home")
+
+	s.mustGident("use", "work")
+	if out, err := s.commit(); err != nil {
+		t.Fatalf("signed commit: %v\n%s", err, out)
+	}
+	if out := s.mustGit("verify-commit", "-v", "HEAD"); !strings.Contains(out, "work@example.com") {
+		t.Errorf("signature not attributed to the profile:\n%s", out)
+	}
+	s.mustGit("tag", "-m", "v1", "v1")
+	s.mustGit("verify-tag", "v1")
+	s.mustGident("check")
+
+	s.mustGident("use", "home")
+	if out, err := s.commit(); err != nil {
+		t.Fatalf("unsigned commit: %v\n%s", err, out)
+	}
+	if _, err := s.git("verify-commit", "HEAD"); err == nil {
+		t.Error("commit still signed after switching to a profile without signing")
+	}
+}
+
 func TestPassphraseProtectsTheKey(t *testing.T) {
 	s := newSandbox(t)
 	if _, err := sshkey.Generate("work", "work@example.com", "correct horse"); err != nil {
@@ -205,5 +230,15 @@ func TestPassphraseProtectsTheKey(t *testing.T) {
 	}
 	if _, err := s.exec("ssh-keygen", "-y", "-P", "", "-f", priv); err == nil {
 		t.Error("key is not protected")
+	}
+}
+
+func TestSigningKeepsForeignSettings(t *testing.T) {
+	s := newSandbox(t)
+	s.newProfile("work")
+	s.mustGit("config", "user.signingkey", "ABCDEF")
+	s.mustGident("use", "work")
+	if got := strings.TrimSpace(s.mustGit("config", "user.signingkey")); got != "ABCDEF" {
+		t.Errorf("user.signingkey = %q, want it untouched", got)
 	}
 }

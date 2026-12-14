@@ -97,22 +97,30 @@ const (
 	TUIStatusCreated    Key = "tui.status_created"
 	TUIStatusProtected  Key = "tui.status_protected"
 
-	GuardShort       Key = "guard.short"
-	GuardOnShort     Key = "guard.on_short"
-	GuardOffShort    Key = "guard.off_short"
-	GuardVerifyShort Key = "guard.verify_short"
-	GuardIsOn        Key = "guard.is_on"
-	GuardIsOff       Key = "guard.is_off"
-	GuardTurnedOff   Key = "guard.turned_off"
-	GuardRefused     Key = "guard.refused"
-	GuardErrShared   Key = "guard.err_shared"
-	GuardErrForeign  Key = "guard.err_foreign"
-	ErrNotRepo       Key = "err.not_repo"
-	AgentLoadFail    Key = "agent.load_fail"
-	EditReapply      Key = "edit.reapply"
-	StatusGuardLabel Key = "status.guard_label"
-	On               Key = "on"
-	Off              Key = "off"
+	GuardShort         Key = "guard.short"
+	GuardOnShort       Key = "guard.on_short"
+	GuardOffShort      Key = "guard.off_short"
+	GuardVerifyShort   Key = "guard.verify_short"
+	GuardIsOn          Key = "guard.is_on"
+	GuardIsOff         Key = "guard.is_off"
+	GuardTurnedOff     Key = "guard.turned_off"
+	GuardRefused       Key = "guard.refused"
+	GuardErrShared     Key = "guard.err_shared"
+	GuardErrForeign    Key = "guard.err_foreign"
+	ErrNotRepo         Key = "err.not_repo"
+	SigningOn          Key = "signing.on"
+	SigningRegister    Key = "signing.register"
+	FlagSign           Key = "flag.sign"
+	AgentLoadFail      Key = "agent.load_fail"
+	EditReapply        Key = "edit.reapply"
+	StatusGuardLabel   Key = "status.guard_label"
+	StatusSigningLabel Key = "status.signing_label"
+	On                 Key = "on"
+	Off                Key = "off"
+	CheckSigning       Key = "check.signing"
+	TUISigned          Key = "tui.signed"
+	TUIStatusSignOn    Key = "tui.status_sign_on"
+	TUIStatusSignOff   Key = "tui.status_sign_off"
 )
 
 var catalog = map[Lang]map[Key]string{
@@ -193,7 +201,7 @@ var catalog = map[Lang]map[Key]string{
 		TUITitle:            "gident: profiles",
 		TUIResolvedSuffix:   "  ← resolved here",
 		TUIDefaultSuffix:    "  (default)",
-		TUIHelpLine:         "n: new · e: edit · d: delete · g: set default · l: language · q: quit",
+		TUIHelpLine:         "n: new · e: edit · d: delete · g: set default · s: signing · l: language · q: quit",
 		TUIFormNewTitle:     "New profile",
 		TUIFormEditTitle:    "Edit %s",
 		TUIFormFooter:       "tab/shift+tab: move field · enter on last field: submit · esc: cancel",
@@ -213,22 +221,30 @@ var catalog = map[Lang]map[Key]string{
 		TUIStatusCreated:    "profile created",
 		TUIStatusProtected:  "%q is the global default; set another default first",
 
-		GuardShort:       "Refuse commits made under the wrong identity in this repo",
-		GuardOnShort:     "Turn the guard on in this repo",
-		GuardOffShort:    "Turn the guard off in this repo",
-		GuardVerifyShort: "Fail if the commit identity does not match (used by the hook)",
-		GuardIsOn:        "guard on: commits under another identity are refused",
-		GuardIsOff:       "guard off; run 'gident guard on' to enable it",
-		GuardTurnedOff:   "guard turned off in this repo",
-		GuardRefused:     "commit refused: wrong identity\n  profile:  %s (%s)\n  expected: %s <%s>\n  found:    %s <%s>\n  fix:      gident use %s",
-		GuardErrShared:   "hooks are managed elsewhere in this repo (Husky, core.hooksPath); add 'gident guard verify' to your pre-commit hook to enable the guard",
-		GuardErrForeign:  "the existing pre-commit hook is not a shell script; call 'gident guard verify' from it to enable the guard",
-		ErrNotRepo:       "not inside a git repository",
-		AgentLoadFail:    "could not load the key into ssh-agent: %s",
-		EditReapply:      "run 'gident use %s' in the repos that already use it",
-		StatusGuardLabel: "guard:",
-		On:               "on",
-		Off:              "off",
+		GuardShort:         "Refuse commits made under the wrong identity in this repo",
+		GuardOnShort:       "Turn the guard on in this repo",
+		GuardOffShort:      "Turn the guard off in this repo",
+		GuardVerifyShort:   "Fail if the commit identity does not match (used by the hook)",
+		GuardIsOn:          "guard on: commits under another identity are refused",
+		GuardIsOff:         "guard off; run 'gident guard on' to enable it",
+		GuardTurnedOff:     "guard turned off in this repo",
+		GuardRefused:       "commit refused: wrong identity\n  profile:  %s (%s)\n  expected: %s <%s>\n  found:    %s <%s>\n  fix:      gident use %s",
+		GuardErrShared:     "hooks are managed elsewhere in this repo (Husky, core.hooksPath); add 'gident guard verify' to your pre-commit hook to enable the guard",
+		GuardErrForeign:    "the existing pre-commit hook is not a shell script; call 'gident guard verify' from it to enable the guard",
+		ErrNotRepo:         "not inside a git repository",
+		SigningOn:          "commits and tags are signed with the key of this profile",
+		SigningRegister:    "GitHub: add the public key a second time with the type \"Signing Key\", otherwise commits show as Unverified",
+		FlagSign:           "sign commits and tags with the SSH key of this profile",
+		AgentLoadFail:      "could not load the key into ssh-agent: %s",
+		EditReapply:        "run 'gident use %s' in the repos that already use it",
+		StatusGuardLabel:   "guard:",
+		StatusSigningLabel: "signing:",
+		On:                 "on",
+		Off:                "off",
+		CheckSigning:       "signing does not match the profile here; run 'gident use %s'",
+		TUISigned:          "signed",
+		TUIStatusSignOn:    "signing on for %s; run 'gident use' again in its repos",
+		TUIStatusSignOff:   "signing off for %s; run 'gident use' again in its repos",
 	},
 	FR: {
 		RootShort: "Gère plusieurs identités Git/SSH sans jamais perdre le fil de celle qui est active",
@@ -307,7 +323,7 @@ var catalog = map[Lang]map[Key]string{
 		TUITitle:            "gident : profils",
 		TUIResolvedSuffix:   "  ← résolu ici",
 		TUIDefaultSuffix:    "  (défaut)",
-		TUIHelpLine:         "n : nouveau · e : éditer · d : supprimer · g : définir défaut · l : langue · q : quitter",
+		TUIHelpLine:         "n : nouveau · e : éditer · d : supprimer · g : définir défaut · s : signature · l : langue · q : quitter",
 		TUIFormNewTitle:     "Nouveau profil",
 		TUIFormEditTitle:    "Édition %s",
 		TUIFormFooter:       "tab/shift+tab : changer de champ · entrée sur le dernier champ : valider · esc : annuler",
@@ -327,21 +343,29 @@ var catalog = map[Lang]map[Key]string{
 		TUIStatusCreated:    "profil créé",
 		TUIStatusProtected:  "%q est le profil par défaut global ; définis un autre défaut d'abord",
 
-		GuardShort:       "Refuse les commits faits sous la mauvaise identité dans ce dépôt",
-		GuardOnShort:     "Active le garde-fou dans ce dépôt",
-		GuardOffShort:    "Désactive le garde-fou dans ce dépôt",
-		GuardVerifyShort: "Échoue si l'identité du commit ne correspond pas (utilisé par le hook)",
-		GuardIsOn:        "garde-fou actif : les commits sous une autre identité sont refusés",
-		GuardIsOff:       "garde-fou inactif ; lance 'gident guard on' pour l'activer",
-		GuardTurnedOff:   "garde-fou désactivé dans ce dépôt",
-		GuardRefused:     "commit refusé : mauvaise identité\n  profil :  %s (%s)\n  attendu : %s <%s>\n  trouvé :  %s <%s>\n  corriger : gident use %s",
-		GuardErrShared:   "les hooks sont gérés ailleurs dans ce dépôt (Husky, core.hooksPath) ; ajoute 'gident guard verify' à ton hook pre-commit pour activer le garde-fou",
-		GuardErrForeign:  "le hook pre-commit existant n'est pas un script shell ; appelle 'gident guard verify' dedans pour activer le garde-fou",
-		ErrNotRepo:       "pas dans un dépôt git",
-		AgentLoadFail:    "impossible de charger la clé dans ssh-agent : %s",
-		EditReapply:      "lance 'gident use %s' dans les dépôts qui l'utilisent déjà",
-		StatusGuardLabel: "garde-fou actif :",
-		On:               "oui",
-		Off:              "non",
+		GuardShort:         "Refuse les commits faits sous la mauvaise identité dans ce dépôt",
+		GuardOnShort:       "Active le garde-fou dans ce dépôt",
+		GuardOffShort:      "Désactive le garde-fou dans ce dépôt",
+		GuardVerifyShort:   "Échoue si l'identité du commit ne correspond pas (utilisé par le hook)",
+		GuardIsOn:          "garde-fou actif : les commits sous une autre identité sont refusés",
+		GuardIsOff:         "garde-fou inactif ; lance 'gident guard on' pour l'activer",
+		GuardTurnedOff:     "garde-fou désactivé dans ce dépôt",
+		GuardRefused:       "commit refusé : mauvaise identité\n  profil :  %s (%s)\n  attendu : %s <%s>\n  trouvé :  %s <%s>\n  corriger : gident use %s",
+		GuardErrShared:     "les hooks sont gérés ailleurs dans ce dépôt (Husky, core.hooksPath) ; ajoute 'gident guard verify' à ton hook pre-commit pour activer le garde-fou",
+		GuardErrForeign:    "le hook pre-commit existant n'est pas un script shell ; appelle 'gident guard verify' dedans pour activer le garde-fou",
+		ErrNotRepo:         "pas dans un dépôt git",
+		SigningOn:          "commits et tags signés avec la clé de ce profil",
+		SigningRegister:    "GitHub : ajoute la clé publique une deuxième fois avec le type « Signing Key », sinon les commits s'affichent « Unverified »",
+		FlagSign:           "signe les commits et les tags avec la clé SSH de ce profil",
+		AgentLoadFail:      "impossible de charger la clé dans ssh-agent : %s",
+		EditReapply:        "lance 'gident use %s' dans les dépôts qui l'utilisent déjà",
+		StatusGuardLabel:   "garde-fou actif :",
+		StatusSigningLabel: "commits signés :",
+		On:                 "oui",
+		Off:                "non",
+		CheckSigning:       "la signature ne correspond pas au profil ici ; lance 'gident use %s'",
+		TUISigned:          "signé",
+		TUIStatusSignOn:    "signature activée pour %s ; relance 'gident use' dans ses dépôts",
+		TUIStatusSignOff:   "signature désactivée pour %s ; relance 'gident use' dans ses dépôts",
 	},
 }

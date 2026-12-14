@@ -5,6 +5,7 @@ import (
 
 	"github.com/MrBentastic/gident/internal/i18n"
 	"github.com/MrBentastic/gident/internal/keychain"
+	"github.com/MrBentastic/gident/internal/signing"
 	"github.com/MrBentastic/gident/internal/sshkey"
 )
 
@@ -14,7 +15,10 @@ func (a *app) syncFiles() error {
 	if err != nil {
 		return err
 	}
-	return sshkey.SyncConfig(entries)
+	if err := sshkey.SyncConfig(entries); err != nil {
+		return err
+	}
+	return signing.SyncAllowedSigners(entries)
 }
 
 func unlockKey(id string) {

@@ -14,6 +14,7 @@ type Profile struct {
 	Host      string   `toml:"host"`
 	HostAlias string   `toml:"host_alias"`
 	Tags      []string `toml:"tags,omitempty"`
+	Sign      bool     `toml:"sign,omitempty"`
 }
 
 // Entry pairs a Profile with its store key, used wherever ordering/identity matters (list, resolution).

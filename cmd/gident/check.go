@@ -8,6 +8,7 @@ import (
 
 	"github.com/MrBentastic/gident/internal/i18n"
 	"github.com/MrBentastic/gident/internal/keychain"
+	"github.com/MrBentastic/gident/internal/signing"
 	"github.com/MrBentastic/gident/internal/sshkey"
 )
 
@@ -61,6 +62,14 @@ func newCheckCmd() *cobra.Command {
 					}
 					if !res.Matches(name, email) {
 						fmt.Println(styleError.Render("✗"), i18n.T(i18n.CheckMismatch))
+						healthy = false
+					}
+					signed, err := signing.Enabled(a.git, res.ID)
+					if err != nil {
+						return err
+					}
+					if signed != res.Profile.Sign {
+						fmt.Println(styleError.Render("✗"), i18n.T(i18n.CheckSigning, res.ID))
 						healthy = false
 					}
 				}

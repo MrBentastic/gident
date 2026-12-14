@@ -45,7 +45,11 @@ func (i profileItem) Title() string {
 }
 
 func (i profileItem) Description() string {
-	return fmt.Sprintf("%s <%s>  ·  %s", i.entry.Name, i.entry.Email, i.entry.HostAlias)
+	description := fmt.Sprintf("%s <%s>  ·  %s", i.entry.Name, i.entry.Email, i.entry.HostAlias)
+	if i.entry.Sign {
+		description += "  ·  " + i18n.T(i18n.TUISigned)
+	}
+	return description
 }
 
 func (i profileItem) FilterValue() string { return i.entry.ID }
@@ -235,6 +239,11 @@ func (m tuiModel) updateList(msg tea.Msg) (tea.Model, tea.Cmd) {
 				}
 			}
 			return m, nil
+		case "s":
+			if item, ok := m.selected(); ok {
+				m.toggleSigning(item.entry)
+			}
+			return m, nil
 		case "l":
 			newLang := i18n.Current().Other()
 			i18n.SetLang(newLang)
@@ -248,6 +257,20 @@ func (m tuiModel) updateList(msg tea.Msg) (tea.Model, tea.Cmd) {
 	var cmd tea.Cmd
 	m.list, cmd = m.list.Update(msg)
 	return m, cmd
+}
+
+func (m *tuiModel) toggleSigning(e profile.Entry) {
+	e.Sign = !e.Sign
+	if err := m.app.store.Update(e.ID, e.Profile); err != nil {
+		m.status, m.statusErr = err.Error(), true
+		return
+	}
+	key := i18n.TUIStatusSignOff
+	if e.Sign {
+		key = i18n.TUIStatusSignOn
+	}
+	m.status, m.statusErr = i18n.T(key, e.ID), false
+	m.refresh()
 }
 
 func (m tuiModel) updateForm(msg tea.Msg) (tea.Model, tea.Cmd) {

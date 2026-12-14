@@ -79,6 +79,18 @@ func (c *Client) LocalConfigGet(key string) (string, bool, error) {
 	return out, true, nil
 }
 
+// ConfigGet reads the effective value, whichever config file or override it comes from.
+func (c *Client) ConfigGet(key string) (string, bool, error) {
+	out, err := c.run("config", "--get", key)
+	if err != nil {
+		if code, ok := exitCode(err); ok && code == 1 {
+			return "", false, nil
+		}
+		return "", false, err
+	}
+	return out, true, nil
+}
+
 func (c *Client) LocalConfigSet(key, value string) error {
 	_, err := c.run("config", "--local", key, value)
 	return err

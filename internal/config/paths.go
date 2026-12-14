@@ -22,6 +22,15 @@ func ProfilesPath() (string, error) {
 	return filepath.Join(dir, "profiles.toml"), nil
 }
 
+// AllowedSignersPath is the file git reads to verify SSH signatures locally.
+func AllowedSignersPath() (string, error) {
+	dir, err := Dir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(dir, "allowed_signers"), nil
+}
+
 func SSHKeyRoot() (string, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {

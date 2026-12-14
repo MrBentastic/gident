@@ -10,6 +10,7 @@ import (
 	"github.com/MrBentastic/gident/internal/gitcli"
 	"github.com/MrBentastic/gident/internal/giturl"
 	"github.com/MrBentastic/gident/internal/profile"
+	"github.com/MrBentastic/gident/internal/signing"
 )
 
 const overrideKey = "gident.profile"
@@ -94,6 +95,9 @@ func (r *Resolver) UseHere(id string) (profile.Profile, error) {
 		return profile.Profile{}, err
 	}
 	if err := r.Git.ApplyIdentity(p.Name, p.Email); err != nil {
+		return profile.Profile{}, err
+	}
+	if err := signing.Apply(r.Git, id, p); err != nil {
 		return profile.Profile{}, err
 	}
 	return p, nil

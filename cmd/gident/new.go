@@ -19,7 +19,7 @@ func newNewCmd() *cobra.Command {
 	var (
 		name, email, provider, host, hostAlias string
 		tags                                   []string
-		passphrase                             bool
+		passphrase, sign                       bool
 	)
 
 	cmd := &cobra.Command{
@@ -60,6 +60,7 @@ func newNewCmd() *cobra.Command {
 				Host:      host,
 				HostAlias: hostAlias,
 				Tags:      tags,
+				Sign:      sign,
 			}
 
 			a, err := newApp()
@@ -99,6 +100,10 @@ func newNewCmd() *cobra.Command {
 			fmt.Println()
 			fmt.Println(styleBold.Render(i18n.T(i18n.NewPubkeyHeading, provider)))
 			fmt.Println(pubKey)
+			if sign {
+				fmt.Println()
+				fmt.Println(styleInfo.Render("ℹ"), i18n.T(i18n.SigningRegister))
+			}
 			return nil
 		},
 	}
@@ -110,6 +115,7 @@ func newNewCmd() *cobra.Command {
 	cmd.Flags().StringVar(&hostAlias, "host-alias", "", i18n.T(i18n.NewFlagHostAlias))
 	cmd.Flags().StringSliceVar(&tags, "tags", nil, i18n.T(i18n.NewFlagTags))
 	cmd.Flags().BoolVar(&passphrase, "passphrase", false, i18n.T(i18n.NewFlagPassphrase))
+	cmd.Flags().BoolVar(&sign, "sign", false, i18n.T(i18n.FlagSign))
 	return cmd
 }
 
