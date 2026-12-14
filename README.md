@@ -2,16 +2,12 @@
 
 Use several Git accounts on one machine without ever committing under the wrong name.
 
-gident keeps one profile per account (name, email, SSH key, host), picks the right one for each repository, tells you why, and refuses the commit when the identity does not match.
+![A commit made under the wrong identity is refused, then accepted after running gident use work](docs/demo.gif)
 
-```
-$ git commit -m "fix: typo"
-✗ commit refused: wrong identity
-  profile:  work (repo override)
-  expected: Samuel Doe <samuel@work.example>
-  found:    Samuel <samuel@home.example>
-  fix:      gident use work
-```
+- **The right identity in every repository**: name, email and SSH key, picked automatically.
+- **A guard on every commit**: the wrong account is refused before it reaches the history.
+- **Signed commits with your SSH key**, no GPG.
+- **One binary** for Linux, macOS and Windows, in English or French.
 
 ## Install
 
@@ -56,13 +52,19 @@ gident list                 list all profiles
 gident status               show the profile for this repo, and why
 gident use <id> [--global]  apply a profile here, or set the global default
 gident new <id> [--sign]    create a profile and its SSH key
-gident edit <id>            change the name, email, tags or signing of a profile
+gident edit <id> [--yes]    change a profile, then offer to update its repos
 gident delete <id>          delete a profile and its SSH key
 gident clone <url> [dir]    clone with the profile that matches the URL
 gident guard [on|off]       show or change the commit guard in this repo
 gident check                check profiles, keys and the current repo
 gident lang [en|fr]         show or change the language
 ```
+
+## Changing a profile
+
+`gident edit` changes the profile, lists the repositories that still use the previous settings and offers to update them. Add `--yes` to update them without being asked.
+
+gident knows the repositories where you ran `gident use` or `gident clone`. For any other one, run `gident use <id>` in it.
 
 ## The commit guard
 
@@ -78,16 +80,16 @@ With `--sign`, commits and tags are signed with the SSH key of the profile, no G
 
 ```
 gident edit work --sign
-gident use work
 ```
 
-GitHub only shows "Verified" if the public key is also added to your account with the type **Signing Key**. Use `--sign=false`, then `gident use` again, to stop signing.
+GitHub only shows "Verified" if the public key is also added to your account with the type **Signing Key**. Use `gident edit work --sign=false` to stop signing.
 
 ## Files
 
 | What | Where |
 |---|---|
 | Profiles | `gident/profiles.toml` in your user config directory |
+| Known repositories | `gident/repos.toml`, next to the profiles; paths only, never sent anywhere |
 | SSH keys | `~/.ssh/gident/<profile>/` |
 | SSH hosts | one delimited block in `~/.ssh/config`, the rest is left untouched |
 

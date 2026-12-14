@@ -1,7 +1,7 @@
 BINARY := gident
 PKG := ./cmd/gident
 
-.PHONY: build test vet run install clean
+.PHONY: build test vet run install demo clean
 
 build:
 	go build -o bin/$(BINARY) $(PKG)
@@ -17,6 +17,9 @@ run:
 
 install:
 	go install $(PKG)
+
+demo: build
+	PATH="$(CURDIR)/bin:$$PATH" vhs docs/demo.tape
 
 clean:
 	rm -rf bin dist
