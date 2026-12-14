@@ -31,6 +31,7 @@ func newRootCmd() *cobra.Command {
 		newNewCmd(),
 		newEditCmd(),
 		newDeleteCmd(),
+		newGuardCmd(),
 		newCheckCmd(),
 		newCloneCmd(),
 		newLangCmd(),

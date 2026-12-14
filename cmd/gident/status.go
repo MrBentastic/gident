@@ -5,6 +5,7 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/MrBentastic/gident/internal/guard"
 	"github.com/MrBentastic/gident/internal/i18n"
 )
 
@@ -41,13 +42,26 @@ func newStatusCmd() *cobra.Command {
 				fmt.Println()
 				fmt.Println(styleBold.Render(i18n.T(i18n.StatusRepoHeading)))
 				fmt.Printf("  %s %s\n", styleDim.Render(i18n.T(i18n.StatusPathLabel)), root)
-				if name == res.Profile.Name && email == res.Profile.Email {
+				if res.Matches(name, email) {
 					fmt.Printf("  %s %s\n", styleSuccess.Render("✓"), i18n.T(i18n.StatusMatch))
 				} else {
 					fmt.Printf("  %s %s\n", styleError.Render("✗"), i18n.T(i18n.StatusMismatch, name, email))
 				}
+
+				guarded, err := guard.Installed(a.git)
+				if err != nil {
+					return err
+				}
+				fmt.Printf("  %s %s\n", styleDim.Render(i18n.T(i18n.StatusGuardLabel)), onOff(guarded))
 			}
 			return nil
 		},
 	}
+}
+
+func onOff(on bool) string {
+	if on {
+		return i18n.T(i18n.On)
+	}
+	return i18n.T(i18n.Off)
 }

@@ -6,7 +6,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/MrBentastic/gident/internal/i18n"
-	"github.com/MrBentastic/gident/internal/sshkey"
 )
 
 func newEditCmd() *cobra.Command {
@@ -42,15 +41,12 @@ func newEditCmd() *cobra.Command {
 				return err
 			}
 
-			entries, err := a.store.List()
-			if err != nil {
-				return err
-			}
-			if err := sshkey.SyncConfig(entries); err != nil {
+			if err := a.syncFiles(); err != nil {
 				return err
 			}
 
 			fmt.Println(styleSuccess.Render("✓"), i18n.T(i18n.EditUpdated, id))
+			fmt.Println(styleInfo.Render("ℹ"), i18n.T(i18n.EditReapply, id))
 			return nil
 		},
 	}

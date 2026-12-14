@@ -328,12 +328,7 @@ func (m tuiModel) submitCreate() (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 
-	entries, err := m.app.store.List()
-	if err != nil {
-		m.form.errMsg = err.Error()
-		return m, nil
-	}
-	if err := sshkey.SyncConfig(entries); err != nil {
+	if err := m.app.syncFiles(); err != nil {
 		m.form.errMsg = err.Error()
 		return m, nil
 	}
@@ -365,6 +360,11 @@ func (m tuiModel) submitEdit() (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 
+	if err := m.app.syncFiles(); err != nil {
+		m.form.errMsg = err.Error()
+		return m, nil
+	}
+
 	m.mode = modeList
 	m.status, m.statusErr = i18n.T(i18n.TUIStatusUpdated, f.editID), false
 	m.refresh()
@@ -389,10 +389,11 @@ func (m tuiModel) updateConfirm(msg tea.Msg) (tea.Model, tea.Cmd) {
 		} else {
 			_ = sshkey.RemoveKey(id)
 			_ = keychain.DeletePassphrase(id)
-			if entries, err := m.app.store.List(); err == nil {
-				_ = sshkey.SyncConfig(entries)
+			if err := m.app.syncFiles(); err != nil {
+				m.status, m.statusErr = err.Error(), true
+			} else {
+				m.status, m.statusErr = i18n.T(i18n.TUIStatusDeleted, id), false
 			}
-			m.status, m.statusErr = i18n.T(i18n.TUIStatusDeleted, id), false
 			m.refresh()
 		}
 		m.mode = modeList

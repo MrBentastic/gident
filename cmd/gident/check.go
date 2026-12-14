@@ -59,7 +59,7 @@ func newCheckCmd() *cobra.Command {
 					if err != nil {
 						return err
 					}
-					if name != res.Profile.Name || email != res.Profile.Email {
+					if !res.Matches(name, email) {
 						fmt.Println(styleError.Render("✗"), i18n.T(i18n.CheckMismatch))
 						healthy = false
 					}

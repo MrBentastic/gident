@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 )
 
@@ -111,6 +112,37 @@ func (c *Client) CurrentIdentity() (name, email string, err error) {
 		return "", "", err
 	}
 	return name, email, nil
+}
+
+// CommitterIdentity returns the identity git would record as committer right now.
+func (c *Client) CommitterIdentity() (name, email string, err error) {
+	ident, err := c.run("var", "GIT_COMMITTER_IDENT")
+	if err != nil {
+		return "", "", err
+	}
+	open, end := strings.LastIndex(ident, " <"), strings.LastIndex(ident, ">")
+	if open == -1 || end < open {
+		return "", "", fmt.Errorf("unexpected git identity %q", ident)
+	}
+	return ident[:open], ident[open+2 : end], nil
+}
+
+// HooksDir returns the absolute hooks directory, honoring core.hooksPath.
+func (c *Client) HooksDir() (string, error) {
+	return c.gitPath("--git-path", "hooks")
+}
+
+// CommonDir returns the absolute git directory shared by every worktree.
+func (c *Client) CommonDir() (string, error) {
+	return c.gitPath("--git-common-dir")
+}
+
+func (c *Client) gitPath(args ...string) (string, error) {
+	out, err := c.run(append([]string{"rev-parse", "--path-format=absolute"}, args...)...)
+	if err != nil {
+		return "", err
+	}
+	return filepath.Clean(filepath.FromSlash(out)), nil
 }
 
 // RemoteURL returns (url, present, error) for the given remote name.

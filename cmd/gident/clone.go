@@ -8,6 +8,7 @@ import (
 	"github.com/MrBentastic/gident/internal/gitcli"
 	"github.com/MrBentastic/gident/internal/giturl"
 	"github.com/MrBentastic/gident/internal/i18n"
+	"github.com/MrBentastic/gident/internal/identity"
 	"github.com/MrBentastic/gident/internal/profile"
 )
 
@@ -38,6 +39,7 @@ func newCloneCmd() *cobra.Command {
 			transformed := giturl.RewriteHost(rawURL, p.HostAlias)
 			fmt.Println(styleInfo.Render("ℹ"), i18n.T(i18n.CloneCloning, id))
 
+			unlockKey(id)
 			if err := a.git.Clone(transformed, dir); err != nil {
 				return err
 			}
@@ -48,15 +50,13 @@ func newCloneCmd() *cobra.Command {
 			}
 
 			repoGit := &gitcli.Client{Dir: targetDir}
-			if err := repoGit.ApplyIdentity(p.Name, p.Email); err != nil {
-				return err
-			}
-			if err := repoGit.LocalConfigSet("gident.profile", id); err != nil {
+			if _, err := identity.NewResolver(a.store, repoGit).UseHere(id); err != nil {
 				return err
 			}
 
 			fmt.Println(styleSuccess.Render("✓"), i18n.T(i18n.CloneCloned, targetDir))
 			fmt.Println(styleSuccess.Render("✓"), i18n.T(i18n.CloneIdentityApplied, p.Name, p.Email))
+			enableGuardByDefault(repoGit)
 			return nil
 		},
 	}

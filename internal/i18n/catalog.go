@@ -96,6 +96,23 @@ const (
 	TUIStatusDeleted    Key = "tui.status_deleted"
 	TUIStatusCreated    Key = "tui.status_created"
 	TUIStatusProtected  Key = "tui.status_protected"
+
+	GuardShort       Key = "guard.short"
+	GuardOnShort     Key = "guard.on_short"
+	GuardOffShort    Key = "guard.off_short"
+	GuardVerifyShort Key = "guard.verify_short"
+	GuardIsOn        Key = "guard.is_on"
+	GuardIsOff       Key = "guard.is_off"
+	GuardTurnedOff   Key = "guard.turned_off"
+	GuardRefused     Key = "guard.refused"
+	GuardErrShared   Key = "guard.err_shared"
+	GuardErrForeign  Key = "guard.err_foreign"
+	ErrNotRepo       Key = "err.not_repo"
+	AgentLoadFail    Key = "agent.load_fail"
+	EditReapply      Key = "edit.reapply"
+	StatusGuardLabel Key = "status.guard_label"
+	On               Key = "on"
+	Off              Key = "off"
 )
 
 var catalog = map[Lang]map[Key]string{
@@ -173,7 +190,7 @@ var catalog = map[Lang]map[Key]string{
 		CloneErrMultiMatch:   "multiple profiles match host %q; pass --profile to disambiguate",
 		CloneFlagProfile:     "profile id to use (skips auto-detection from the URL host)",
 
-		TUITitle:            "gident — profiles",
+		TUITitle:            "gident: profiles",
 		TUIResolvedSuffix:   "  ← resolved here",
 		TUIDefaultSuffix:    "  (default)",
 		TUIHelpLine:         "n: new · e: edit · d: delete · g: set default · l: language · q: quit",
@@ -195,6 +212,23 @@ var catalog = map[Lang]map[Key]string{
 		TUIStatusDeleted:    "profile %s deleted",
 		TUIStatusCreated:    "profile created",
 		TUIStatusProtected:  "%q is the global default; set another default first",
+
+		GuardShort:       "Refuse commits made under the wrong identity in this repo",
+		GuardOnShort:     "Turn the guard on in this repo",
+		GuardOffShort:    "Turn the guard off in this repo",
+		GuardVerifyShort: "Fail if the commit identity does not match (used by the hook)",
+		GuardIsOn:        "guard on: commits under another identity are refused",
+		GuardIsOff:       "guard off; run 'gident guard on' to enable it",
+		GuardTurnedOff:   "guard turned off in this repo",
+		GuardRefused:     "commit refused: wrong identity\n  profile:  %s (%s)\n  expected: %s <%s>\n  found:    %s <%s>\n  fix:      gident use %s",
+		GuardErrShared:   "hooks are managed elsewhere in this repo (Husky, core.hooksPath); add 'gident guard verify' to your pre-commit hook to enable the guard",
+		GuardErrForeign:  "the existing pre-commit hook is not a shell script; call 'gident guard verify' from it to enable the guard",
+		ErrNotRepo:       "not inside a git repository",
+		AgentLoadFail:    "could not load the key into ssh-agent: %s",
+		EditReapply:      "run 'gident use %s' in the repos that already use it",
+		StatusGuardLabel: "guard:",
+		On:               "on",
+		Off:              "off",
 	},
 	FR: {
 		RootShort: "Gère plusieurs identités Git/SSH sans jamais perdre le fil de celle qui est active",
@@ -247,7 +281,7 @@ var catalog = map[Lang]map[Key]string{
 		EditFlagTags:  "nouveaux tags (remplace les existants)",
 
 		DeleteShort:      "Supprime un profil et sa clé SSH",
-		DeleteErrDefault: "%q est le profil par défaut global ; défini un autre défaut d'abord avec 'gident use <autre> --global'",
+		DeleteErrDefault: "%q est le profil par défaut global ; définis un autre défaut d'abord avec 'gident use <autre> --global'",
 		DeleteConfirm:    "Supprimer le profil %q et sa clé SSH ? [o/N] ",
 		DeleteCancelled:  "annulé",
 		DeleteDeleted:    "profil %s supprimé",
@@ -270,7 +304,7 @@ var catalog = map[Lang]map[Key]string{
 		CloneErrMultiMatch:   "plusieurs profils correspondent à l'hôte %q ; utilise --profile pour lever l'ambiguïté",
 		CloneFlagProfile:     "id du profil à utiliser (court-circuite la détection automatique depuis l'URL)",
 
-		TUITitle:            "gident — profils",
+		TUITitle:            "gident : profils",
 		TUIResolvedSuffix:   "  ← résolu ici",
 		TUIDefaultSuffix:    "  (défaut)",
 		TUIHelpLine:         "n : nouveau · e : éditer · d : supprimer · g : définir défaut · l : langue · q : quitter",
@@ -291,6 +325,23 @@ var catalog = map[Lang]map[Key]string{
 		TUIStatusUpdated:    "profil %s mis à jour",
 		TUIStatusDeleted:    "profil %s supprimé",
 		TUIStatusCreated:    "profil créé",
-		TUIStatusProtected:  "%q est le profil par défaut global ; défini un autre défaut d'abord",
+		TUIStatusProtected:  "%q est le profil par défaut global ; définis un autre défaut d'abord",
+
+		GuardShort:       "Refuse les commits faits sous la mauvaise identité dans ce dépôt",
+		GuardOnShort:     "Active le garde-fou dans ce dépôt",
+		GuardOffShort:    "Désactive le garde-fou dans ce dépôt",
+		GuardVerifyShort: "Échoue si l'identité du commit ne correspond pas (utilisé par le hook)",
+		GuardIsOn:        "garde-fou actif : les commits sous une autre identité sont refusés",
+		GuardIsOff:       "garde-fou inactif ; lance 'gident guard on' pour l'activer",
+		GuardTurnedOff:   "garde-fou désactivé dans ce dépôt",
+		GuardRefused:     "commit refusé : mauvaise identité\n  profil :  %s (%s)\n  attendu : %s <%s>\n  trouvé :  %s <%s>\n  corriger : gident use %s",
+		GuardErrShared:   "les hooks sont gérés ailleurs dans ce dépôt (Husky, core.hooksPath) ; ajoute 'gident guard verify' à ton hook pre-commit pour activer le garde-fou",
+		GuardErrForeign:  "le hook pre-commit existant n'est pas un script shell ; appelle 'gident guard verify' dedans pour activer le garde-fou",
+		ErrNotRepo:       "pas dans un dépôt git",
+		AgentLoadFail:    "impossible de charger la clé dans ssh-agent : %s",
+		EditReapply:      "lance 'gident use %s' dans les dépôts qui l'utilisent déjà",
+		StatusGuardLabel: "garde-fou actif :",
+		On:               "oui",
+		Off:              "non",
 	},
 }

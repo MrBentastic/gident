@@ -36,6 +36,8 @@ func newUseCmd() *cobra.Command {
 				return err
 			}
 			fmt.Println(styleSuccess.Render("✓"), i18n.T(i18n.UseRepoSet, id, p.Name, p.Email))
+			enableGuardByDefault(a.git)
+			unlockKey(id)
 			return nil
 		},
 	}

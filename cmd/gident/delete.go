@@ -54,11 +54,7 @@ func newDeleteCmd() *cobra.Command {
 			}
 			_ = keychain.DeletePassphrase(id)
 
-			entries, err := a.store.List()
-			if err != nil {
-				return err
-			}
-			if err := sshkey.SyncConfig(entries); err != nil {
+			if err := a.syncFiles(); err != nil {
 				return err
 			}
 

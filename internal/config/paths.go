@@ -22,12 +22,20 @@ func ProfilesPath() (string, error) {
 	return filepath.Join(dir, "profiles.toml"), nil
 }
 
-func SSHKeyDir(profileID string) (string, error) {
+func SSHKeyRoot() (string, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(home, ".ssh", "gident", profileID), nil
+	return filepath.Join(home, ".ssh", "gident"), nil
+}
+
+func SSHKeyDir(profileID string) (string, error) {
+	root, err := SSHKeyRoot()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(root, profileID), nil
 }
 
 func SSHConfigPath() (string, error) {

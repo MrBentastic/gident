@@ -3,7 +3,9 @@
 package identity
 
 import (
+	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/MrBentastic/gident/internal/gitcli"
 	"github.com/MrBentastic/gident/internal/giturl"
@@ -11,6 +13,9 @@ import (
 )
 
 const overrideKey = "gident.profile"
+
+// ErrNoProfile means no rule selects a profile for the current directory.
+var ErrNoProfile = errors.New("no profile could be resolved: run 'gident use <profile>'")
 
 type Source string
 
@@ -73,7 +78,7 @@ func (r *Resolver) Resolve() (*Resolution, error) {
 		return &Resolution{ID: defaultID, Profile: p, Source: SourceDefault}, nil
 	}
 
-	return nil, fmt.Errorf("no profile could be resolved: run 'gident use <profile>'")
+	return nil, ErrNoProfile
 }
 
 // UseHere sets a repo-local override and applies it to the current repo's git config.
@@ -92,6 +97,11 @@ func (r *Resolver) UseHere(id string) (profile.Profile, error) {
 		return profile.Profile{}, err
 	}
 	return p, nil
+}
+
+// Matches reports whether a git identity is the one of the resolved profile.
+func (r *Resolution) Matches(name, email string) bool {
+	return name == r.Profile.Name && strings.EqualFold(email, r.Profile.Email)
 }
 
 // UseGlobal sets the fallback default profile used outside of any override/auto-detect match.
