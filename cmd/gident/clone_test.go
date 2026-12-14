@@ -28,7 +28,7 @@ func TestResolveCloneProfile(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := a.store.Create("gitlab_personal", profile.Profile{
-		Name: "Jane Doe", Email: "e@x.com", Provider: "gitlab", Host: "gitlab.com", HostAlias: "gitlab-personal",
+		Name: "Samuel Doe", Email: "e@x.com", Provider: "gitlab", Host: "gitlab.com", HostAlias: "gitlab-personal",
 	}); err != nil {
 		t.Fatal(err)
 	}

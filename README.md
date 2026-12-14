@@ -8,8 +8,8 @@ gident keeps one profile per account (name, email, SSH key, host), picks the rig
 $ git commit -m "fix: typo"
 ✗ commit refused: wrong identity
   profile:  work (repo override)
-  expected: Jane Doe <jane@work.example>
-  found:    Jane <jane@home.example>
+  expected: Samuel Doe <samuel@work.example>
+  found:    Samuel <samuel@home.example>
   fix:      gident use work
 ```
 
@@ -26,7 +26,7 @@ gident needs `git` 2.34 or later and `ssh-keygen` (OpenSSH 8.4 or later). It run
 ## Quick start
 
 ```
-gident new work --name "Jane Doe" --email jane@work.example --provider github
+gident new work --name "Samuel Doe" --email samuel@work.example --provider github
 ```
 
 Add the public key it prints to your account, then, in a repository:
