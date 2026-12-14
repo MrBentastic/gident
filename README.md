@@ -1,45 +1,109 @@
 # gident
 
-A CLI/TUI to manage multiple Git/SSH identities without losing track of which one is active in a given repo.
+Use several Git accounts on one machine without ever committing under the wrong name.
 
-## Identity resolution
+gident keeps one profile per account (name, email, SSH key, host), picks the right one for each repository, tells you why, and refuses the commit when the identity does not match.
 
-For any command run inside a repo, the applicable profile is resolved in this order:
+```
+$ git commit -m "fix: typo"
+✗ commit refused: wrong identity
+  profile:  work (repo override)
+  expected: Jane Doe <jane@work.example>
+  found:    Jane <jane@home.example>
+  fix:      gident use work
+```
 
-1. **Repo override** — set with `gident use <profile>`, stored as `git config --local gident.profile <id>` (never global, never committed).
-2. **Auto-detection** — matches the repo's remote host/alias against known profiles.
-3. **Global default** — set with `gident use <profile> --global`.
+## Install
 
-Run `gident status` to see which layer resolved and why.
+Download the archive for your system from the [releases page](https://github.com/MrBentastic/gident/releases) and put the binary in your `PATH`, or build it with Go 1.25 or later:
+
+```
+go install github.com/MrBentastic/gident/cmd/gident@latest
+```
+
+gident needs `git` 2.34 or later and `ssh-keygen` (OpenSSH 8.4 or later). It runs on Linux, macOS and Windows.
+
+## Quick start
+
+```
+gident new work --name "Jane Doe" --email jane@work.example --provider github
+```
+
+Add the public key it prints to your account, then, in a repository:
+
+```
+gident use work
+gident status
+```
+
+Run `gident` alone for the keyboard interface, in English or French (`gident lang fr`).
+
+## How a profile is chosen
+
+Inside a repository, the first rule that matches wins:
+
+1. **Repo override**: set with `gident use <profile>`, stored in the local Git config, never committed.
+2. **Auto-detection**: the host of a remote matches exactly one profile.
+3. **Global default**: set with `gident use <profile> --global`.
+
+`gident status` shows the profile and the rule that selected it.
 
 ## Commands
 
 ```
-gident                    launch the TUI (profile list, n/e/d/g to manage)
-gident list                list all profiles
-gident status               show the resolved profile for the current repo
+gident                      open the keyboard interface
+gident list                 list all profiles
+gident status               show the profile for this repo, and why
 gident use <id> [--global]  apply a profile here, or set the global default
-gident new <id>             create a profile and generate its SSH key
-gident edit <id>            edit a profile's name/email/tags
+gident new <id> [--sign]    create a profile and its SSH key
+gident edit <id>            change the name, email, tags or signing of a profile
 gident delete <id>          delete a profile and its SSH key
-gident clone <url> [dir]    clone using the profile resolved from the URL's host
-gident check                validate profile and SSH configuration health
+gident clone <url> [dir]    clone with the profile that matches the URL
+gident guard [on|off]       show or change the commit guard in this repo
+gident check                check profiles, keys and the current repo
+gident lang [en|fr]         show or change the language
 ```
 
-## Storage
+## The commit guard
 
-- Profiles: `~/.config/gident/profiles.toml`
-- SSH keys: `~/.ssh/gident/<profile-id>/`
-- SSH config: a single marker-delimited block in `~/.ssh/config`, everything else in that file is left untouched.
+`gident use` and `gident clone` install a `pre-commit` hook in the repository. It compares the identity Git is about to record as committer with the profile, and stops the commit if they differ.
 
-## Security notes
+- An existing shell hook is kept: gident only adds a delimited block to it, and `gident guard off` removes that block.
+- When hooks are managed elsewhere (Husky, `core.hooksPath`), gident changes nothing. Add `gident guard verify` to your own hook.
+- It is a safety net, not a security control: like any hook, `git commit --no-verify` skips it.
 
-- All external commands (`git`, `ssh-keygen`, `ssh-add`) run via argv, never through a shell — no command injection surface.
-- No blanket `ssh-add -D`: `IdentitiesOnly yes` + per-host `IdentityFile` already isolates keys correctly.
-- SSH keys are written with `0600`/`0700` permissions.
-- `gident new --passphrase` reads the passphrase without echoing it, and optionally stores it in the OS keychain (Secret Service/gnome-keyring, Keychain, Credential Manager) so `ssh-add` can unlock the key non-interactively via `SSH_ASKPASS` without ever writing the secret to disk or argv.
+## Signed commits
 
-## Building
+With `--sign`, commits and tags are signed with the SSH key of the profile, no GPG needed:
+
+```
+gident edit work --sign
+gident use work
+```
+
+GitHub only shows "Verified" if the public key is also added to your account with the type **Signing Key**. Use `--sign=false`, then `gident use` again, to stop signing.
+
+## Files
+
+| What | Where |
+|---|---|
+| Profiles | `gident/profiles.toml` in your user config directory |
+| SSH keys | `~/.ssh/gident/<profile>/` |
+| SSH hosts | one delimited block in `~/.ssh/config`, the rest is left untouched |
+
+The user config directory is `~/.config` on Linux, `~/Library/Application Support` on macOS and `%AppData%` on Windows.
+
+## Security
+
+- `git`, `ssh-keygen` and `ssh-add` are run with separate arguments, never through a shell.
+- Private keys stay on your machine, readable by you only.
+- With `gident new --passphrase`, the passphrase goes to the system keychain (Secret Service, Keychain or Credential Manager). gident never writes it to a file or passes it as a command argument.
+
+## History
+
+gident started as a small JavaScript tool for my own accounts. I rewrote it in Go to get a single binary with nothing else to install.
+
+## Development
 
 ```
 make build   # bin/gident
@@ -47,4 +111,6 @@ make test
 make vet
 ```
 
-`.goreleaser.yaml` is ready for cross-platform releases (linux/darwin, amd64/arm64) once this repo is published.
+## License
+
+[MIT](LICENSE)
