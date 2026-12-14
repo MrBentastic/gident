@@ -50,7 +50,10 @@ func Generate(profileID, email, passphrase string) (pubKey string, err error) {
 		return "", fmt.Errorf("SSH key already exists: %s", priv)
 	}
 
-	cmd := exec.Command("ssh-keygen", "-t", "ed25519", "-C", email, "-f", priv, "-N", passphrase)
+	cmd, err := keygenCommand(email, priv, passphrase)
+	if err != nil {
+		return "", err
+	}
 	if out, err := cmd.CombinedOutput(); err != nil {
 		return "", fmt.Errorf("ssh-keygen: %w: %s", err, strings.TrimSpace(string(out)))
 	}
@@ -69,6 +72,26 @@ func Generate(profileID, email, passphrase string) (pubKey string, err error) {
 	return strings.TrimSpace(string(data)), nil
 }
 
+// keygenCommand keeps the passphrase out of argv, which other users can read in the process list.
+func keygenCommand(email, priv, passphrase string) (*exec.Cmd, error) {
+	args := []string{"-q", "-t", "ed25519", "-C", email, "-f", priv}
+	if passphrase == "" {
+		return exec.Command("ssh-keygen", append(args, "-N", "")...), nil
+	}
+
+	exe, err := os.Executable()
+	if err != nil {
+		return nil, err
+	}
+	cmd := exec.Command("ssh-keygen", args...)
+	cmd.Env = append(os.Environ(),
+		"SSH_ASKPASS="+exe,
+		"SSH_ASKPASS_REQUIRE=force",
+		NewPassphraseEnv+"="+passphrase,
+	)
+	return cmd, nil
+}
+
 func RemoveKey(profileID string) error {
 	dir, err := config.SSHKeyDir(profileID)
 	if err != nil {
@@ -80,6 +103,9 @@ func RemoveKey(profileID string) error {
 // AskPassEnv is the environment variable AddToAgent uses to tell the gident
 // binary, when re-invoked as SSH_ASKPASS, which profile's passphrase to supply.
 const AskPassEnv = "GIDENT_ASKPASS_PROFILE"
+
+// NewPassphraseEnv carries the passphrase of a key being created to the same SSH_ASKPASS hook.
+const NewPassphraseEnv = "GIDENT_ASKPASS_NEW"
 
 // AddToAgent loads a single key into ssh-agent. Additive only: unlike the legacy
 // tool, this never clears other keys the user may have loaded. If a passphrase is

@@ -9,8 +9,13 @@ import (
 )
 
 // maybeRunAskPass short-circuits main() before cobra parses argv: when invoked as
-// SSH_ASKPASS by ssh-add (see sshkey.AddToAgent), print the stored passphrase and exit.
+// SSH_ASKPASS by ssh-add or ssh-keygen, print the passphrase and exit.
 func maybeRunAskPass() bool {
+	if pass := os.Getenv(sshkey.NewPassphraseEnv); pass != "" {
+		fmt.Print(pass)
+		return true
+	}
+
 	id := os.Getenv(sshkey.AskPassEnv)
 	if id == "" {
 		return false
