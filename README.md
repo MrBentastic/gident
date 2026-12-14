@@ -1,5 +1,9 @@
 # gident
 
+[![Release](https://img.shields.io/github/v/release/MrBentastic/gident)](https://github.com/MrBentastic/gident/releases)
+[![Go Reference](https://pkg.go.dev/badge/github.com/MrBentastic/gident.svg)](https://pkg.go.dev/github.com/MrBentastic/gident)
+[![License: MIT](https://img.shields.io/github/license/MrBentastic/gident)](LICENSE)
+
 Use several Git accounts on one machine without ever committing under the wrong name.
 
 ![A commit made under the wrong identity is refused, then accepted after running gident use work](docs/demo.gif)
@@ -46,19 +50,19 @@ Inside a repository, the first rule that matches wins:
 
 ## Commands
 
-```
-gident                      open the keyboard interface
-gident list                 list all profiles
-gident status               show the profile for this repo, and why
-gident use <id> [--global]  apply a profile here, or set the global default
-gident new <id> [--sign]    create a profile and its SSH key
-gident edit <id> [--yes]    change a profile, then offer to update its repos
-gident delete <id>          delete a profile and its SSH key
-gident clone <url> [dir]    clone with the profile that matches the URL
-gident guard [on|off]       show or change the commit guard in this repo
-gident check                check profiles, keys and the current repo
-gident lang [en|fr]         show or change the language
-```
+| Command | What it does |
+|---|---|
+| `gident` | Open the keyboard interface |
+| `gident list` | List all profiles |
+| `gident status` | Show the profile for this repo, and why |
+| `gident use <id> [--global]` | Apply a profile here, or set the global default |
+| `gident new <id> [--sign]` | Create a profile and its SSH key |
+| `gident edit <id> [--yes]` | Change a profile, then offer to update its repos |
+| `gident delete <id>` | Delete a profile and its SSH key |
+| `gident clone <url> [dir]` | Clone with the profile that matches the URL |
+| `gident guard [on\|off]` | Show or change the commit guard in this repo |
+| `gident check` | Check profiles, keys and the current repo |
+| `gident lang [en\|fr]` | Show or change the language |
 
 ## Changing a profile
 
